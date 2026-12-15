@@ -1,0 +1,332 @@
+<!-- FILE: owner.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Owner - Smart F&amp;B Kala Rasa</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .owner-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .filter-card {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .date-range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 4px;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 820px) {
+      .section-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    /* Batang Grafik CSS Sederhana */
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      min-width: 2px;
+    }
+    .bar-fill.accent {
+      background: var(--accent);
+    }
+    .review-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .review-item:last-child {
+      border-bottom: none;
+    }
+    .stars {
+      color: #d97706;
+      letter-spacing: 1px;
+      font-weight: 700;
+    }
+    .print-header {
+      display: none;
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+        font-size: 11px;
+      }
+      .no-print, .topbar, .filter-card, .toast, button, input {
+        display: none !important;
+      }
+      .owner-wrap {
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #000;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .card, .kpi-card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        break-inside: avoid;
+      }
+      .bar-fill {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div>
+      <h1>Panel Owner &amp; Laporan</h1>
+      <div style="font-size:0.78rem;opacity:0.9;">Smart F&amp;B Kala Rasa</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button type="button" onclick="window.print()" class="btn btn-sm btn-accent">Cetak Laporan</button>
+      <button type="button" id="btn-change-pin" class="btn btn-sm btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.4);background:transparent;">Ganti PIN</button>
+      <a href="index.html">Beranda</a>
+    </div>
+  </header>
+
+  <!-- Akses Ditolak -->
+  <main id="denied-view" class="container no-print" style="display:none;margin-top:24px;">
+    <div class="card" style="text-align:center;border-color:var(--err);">
+      <div class="card-title" style="color:var(--err);">Akses Ditolak</div>
+      <p class="card-desc">PIN Owner tidak valid atau dibatalkan.</p>
+      <button type="button" id="btn-retry-pin" class="btn btn-primary">Masukkan PIN Owner</button>
+      <a href="index.html" class="btn btn-outline" style="margin-left:6px;">Kembali</a>
+    </div>
+  </main>
+
+  <!-- Konten Utama Owner -->
+  <main id="owner-view" class="owner-wrap" style="display:none;">
+    <!-- Header Khusus Print -->
+    <div class="print-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+        <div>
+          <h2 style="font-size:16px;margin-bottom:2px;">LAPORAN PENJUALAN &amp; OPERASIONAL</h2>
+          <div style="font-weight:700;">Smart F&amp;B Kala Rasa — Kedai Kopi &amp; Bistro</div>
+        </div>
+        <div style="text-align:right;font-size:10px;">
+          <div><strong>Periode:</strong> <span id="print-period">-</span></div>
+          <div><strong>Dicetak pada:</strong> <span id="print-timestamp">-</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Tanggal -->
+    <section class="card filter-card no-print">
+      <div class="preset-btns">
+        <button type="button" class="btn btn-sm btn-primary preset-btn" data-preset="today">Hari ini</button>
+        <button type="button" class="btn btn-sm btn-outline preset-btn" data-preset="7days">7 hari</button>
+        <button type="button" class="btn btn-sm btn-outline preset-btn" data-preset="month">Bulan ini</button>
+      </div>
+      <div class="date-range">
+        <input type="date" id="date-from" class="input" style="width:auto;padding:6px 10px;font-size:0.86rem;" />
+        <span style="font-size:0.85rem;color:var(--muted);">s/d</span>
+        <input type="date" id="date-to" class="input" style="width:auto;padding:6px 10px;font-size:0.86rem;" />
+        <button type="button" id="btn-filter-custom" class="btn btn-sm btn-primary">Terapkan</button>
+      </div>
+    </section>
+
+    <!-- 4 Kartu Ringkasan KPI -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Omzet Bersih (Lunas)</div>
+        <div class="kpi-val" id="kpi-revenue">Rp 0</div>
+        <div class="kpi-sub" id="kpi-discount-info">Diskon promo: Rp 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Jumlah Order Lunas</div>
+        <div class="kpi-val" id="kpi-orders">0</div>
+        <div class="kpi-sub">Transaksi selesai</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rata-rata per Order</div>
+        <div class="kpi-val" id="kpi-avg">Rp 0</div>
+        <div class="kpi-sub">Basket size rata-rata</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Void / Pembatalan</div>
+        <div class="kpi-val" id="kpi-void-val" style="color:var(--err);">Rp 0</div>
+        <div class="kpi-sub" id="kpi-void-count">0 item dibatalkan</div>
+      </div>
+    </section>
+
+    <!-- Omzet Per Hari (Batang CSS) -->
+    <section class="card" style="margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div class="card-title" style="margin-bottom:0;">Omzet per Hari</div>
+        <span id="period-badge" class="badge badge-info">Periode</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:120px;">Tanggal</th>
+              <th style="width:80px;">Order</th>
+              <th>Grafik Omzet</th>
+              <th style="width:140px;text-align:right;">Omzet</th>
+            </tr>
+          </thead>
+          <tbody id="daily-revenue-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 Menu Terlaris & Perbandingan Dine-in vs Take-away -->
+    <div class="section-grid two-col">
+      <section class="card">
+        <div class="card-title">5 Menu Terlaris</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu</th>
+                <th style="text-align:center;">Qty</th>
+                <th style="text-align:right;">Nilai</th>
+              </tr>
+            </thead>
+            <tbody id="top-menus-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Dine-in vs Take-away</div>
+        <div id="channel-compare-box" style="margin-bottom:14px;"></div>
+
+        <div class="card-title" style="margin-top:12px;">Omzet per Metode Bayar</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metode</th>
+                <th style="text-align:center;">Order</th>
+                <th style="text-align:right;">Omzet</th>
+              </tr>
+            </thead>
+            <tbody id="payment-methods-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Stok Kritis & Rating Ulasan -->
+    <div class="section-grid two-col">
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="card-title" style="margin-bottom:0;">Daftar Stok Kritis</div>
+          <span class="badge badge-err" id="low-stock-badge">0 Menu</span>
+        </div>
+        <p class="card-desc">Menu dengan stok saat ini &le; batas minimal stok.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Menu</th>
+                <th>Stok / Min</th>
+                <th class="no-print">Ubah Stok</th>
+              </tr>
+            </thead>
+            <tbody id="low-stock-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="card-title" style="margin-bottom:0;">Rating &amp; 5 Ulasan Terbaru</div>
+          <span class="badge badge-warn" id="rating-avg-badge">0.0 / 5</span>
+        </div>
+        <div id="reviews-list"></div>
+      </section>
+    </div>
+
+    <!-- Riwayat Void -->
+    <section class="card">
+      <div class="card-title">Riwayat Void / Pembatalan</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Kode Order</th>
+              <th>Item</th>
+              <th style="text-align:right;">Nilai</th>
+              <th>Alasan</th>
+            </tr>
+          </thead>
+          <tbody id="void-history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/owner.js"></script>
+</body>
+</html>

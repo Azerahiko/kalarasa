@@ -1,0 +1,333 @@
+<!-- FILE: kasir.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kasir - Smart F&amp;B Kala Rasa</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .k-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      display: inline-block;
+    }
+    .k-table-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .k-tile {
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      background: var(--surface);
+      cursor: pointer;
+      box-shadow: 3px 3px 0px #111111;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .k-tile:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+    .k-tile-num {
+      font-weight: 900;
+      font-size: 0.98rem;
+    }
+    .k-tile-area {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .k-tile-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+    .k-tile-total {
+      font-size: 0.84rem;
+      font-weight: 900;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+    .k-tile.occupied {
+      background: var(--info-bg);
+    }
+    .k-tile.wait-pay {
+      background: var(--accent);
+    }
+    .ta-card {
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: var(--surface);
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 3px 3px 0px #111111;
+    }
+    .ta-card.wait-pay {
+      background: var(--accent);
+    }
+    .detail-item {
+      border-bottom: 2px solid #e5e7eb;
+      padding: 8px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .detail-item.cancelled {
+      opacity: 0.55;
+      text-decoration: line-through;
+    }
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .pay-opt {
+      padding: 9px 6px;
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-align: center;
+      box-shadow: 2px 2px 0px #111111;
+    }
+    .pay-opt.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .quick-cash {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .change-box {
+      background: var(--ok-bg);
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      color: var(--ok);
+      box-shadow: 2px 2px 0px #111111;
+    }
+    .receipt-58 {
+      width: 58mm;
+      max-width: 100%;
+      margin: 0 auto;
+      font-family: monospace;
+      font-size: 11.5px;
+      line-height: 1.35;
+      background: #fff;
+      color: #000;
+      padding: 10px;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Panel Kasir</h1>
+      <div style="font-size:0.78rem;font-weight:700;">Smart F&amp;B Kala Rasa</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" id="btn-change-pin" class="btn btn-sm btn-outline">Logout</button>
+      <a href="index.html">Beranda</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="denied-view" class="card" style="display:none;text-align:center;background:var(--err-bg);">
+      <div class="card-title">Akses Ditolak</div>
+      <p class="card-desc">Silakan login dengan akun kasir atau owner terlebih dahulu.</p>
+      <a href="login.html?next=kasir.html" class="btn btn-primary">Ke Halaman Login</a>
+    </div>
+
+    <div id="kasir-view" style="display:none;">
+      <div class="k-top-meta">
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm btn-primary area-filter" data-area="all">Semua (20)</button>
+          <button type="button" class="btn btn-sm btn-outline area-filter" data-area="indoor">Indoor (1-12)</button>
+          <button type="button" class="btn btn-sm btn-outline area-filter" data-area="outdoor">Outdoor (13-20)</button>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:#fff;"></i> Kosong</span>
+          <span><i class="dot" style="background:var(--info-bg);"></i> Terisi (Proses)</span>
+          <span><i class="dot" style="background:var(--accent);"></i> Menunggu Bayar (Siap)</span>
+        </div>
+      </div>
+
+      <section class="card" style="margin-bottom:16px;">
+        <div class="card-title">Status 20 Meja</div>
+        <div id="table-grid" class="k-table-grid"></div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="card-title" style="margin-bottom:0;">Antrean Take-away</div>
+          <span class="badge badge-info" id="ta-count">0 Aktif</span>
+        </div>
+        <div id="takeaway-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal Detail & Pembayaran -->
+  <div id="detail-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">
+          <div>
+            <h3 id="det-title">Detail Pesanan</h3>
+            <div id="det-sub" style="font-size:0.8rem;color:var(--muted);font-weight:700;"></div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="btn-void-order" class="btn btn-sm btn-err">Void Order</button>
+            <button type="button" id="detail-close" class="btn btn-sm btn-outline">Tutup</button>
+          </div>
+        </div>
+
+        <div id="det-items"></div>
+
+        <div style="margin-top:12px;background:#f9fafb;padding:10px;border:2px solid var(--border);border-radius:12px;">
+          <label style="font-size:0.82rem;font-weight:800;display:block;margin-bottom:4px;">Kode Promo / Voucher</label>
+          <div class="input-row">
+            <input type="text" id="det-voucher-code" class="input" placeholder="MASUKKAN KODE PROMO" style="text-transform:uppercase;" />
+            <button type="button" id="btn-apply-voucher" class="btn btn-sm btn-outline">Terapkan</button>
+          </div>
+          <div id="det-voucher-msg" style="font-size:0.78rem;font-weight:700;margin-top:4px;"></div>
+        </div>
+
+        <div style="margin-top:12px;border-top:2px solid var(--border);padding-top:10px;font-size:0.9rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+            <span>Subtotal</span>
+            <strong id="det-subtotal">Rp 0</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;color:var(--ok);margin-bottom:3px;">
+            <span>Diskon</span>
+            <strong id="det-discount">- Rp 0</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.08rem;margin-top:4px;">
+            <strong>Total Akhir</strong>
+            <strong id="det-total" style="color:var(--primary);">Rp 0</strong>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label style="font-size:0.84rem;font-weight:800;display:block;">Metode Pembayaran</label>
+          <div class="pay-methods">
+            <button type="button" class="pay-opt active" data-method="cash">Tunai</button>
+            <button type="button" class="pay-opt" data-method="qris">QRIS</button>
+            <button type="button" class="pay-opt" data-method="debit">Transfer / Debit</button>
+          </div>
+        </div>
+
+        <div id="cash-panel">
+          <label style="font-size:0.84rem;font-weight:800;display:block;margin-bottom:4px;">Uang Diterima (Rp)</label>
+          <input type="text" inputmode="numeric" id="cash-received" class="input" placeholder="0" autocomplete="off" />
+          <div id="quick-cash-btns" class="quick-cash"></div>
+          <div class="change-box">
+            <span>Kembalian</span>
+            <span id="cash-change">Rp 0</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-confirm-pay" class="btn btn-ok btn-block" style="margin-top:14px;">
+          Konfirmasi Lunas &amp; Cetak Struk
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Void Item / Order -->
+  <div id="void-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h3 id="void-title">Void Pesanan</h3>
+          <button type="button" id="void-close" class="btn btn-sm btn-outline">Batal</button>
+        </div>
+        <p id="void-target-desc" style="font-size:0.85rem;color:var(--muted);font-weight:700;margin-bottom:10px;"></p>
+
+        <div style="margin-bottom:10px;">
+          <label style="font-size:0.84rem;font-weight:800;display:block;margin-bottom:4px;">Alasan Pembatalan *</label>
+          <select id="void-reason-select" class="select">
+            <option value="">-- Pilih alasan --</option>
+            <option value="Salah input pesanan">Salah input pesanan</option>
+            <option value="Pelanggan membatalkan">Pelanggan membatalkan</option>
+            <option value="Stok habis mendadak">Stok habis mendadak</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="font-size:0.84rem;font-weight:800;display:block;margin-bottom:4px;">Keterangan Tambahan *</label>
+          <input type="text" id="void-reason-text" class="input" maxlength="200" placeholder="Wajib isi keterangan void" />
+        </div>
+
+        <button type="button" id="btn-submit-void" class="btn btn-err btn-block">Konfirmasi Void</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Struk 58mm -->
+  <div id="receipt-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-body">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3>Struk Pembayaran (58mm)</h3>
+          <button type="button" id="receipt-close" class="btn btn-sm btn-outline">Tutup</button>
+        </div>
+
+        <div id="receipt-58-content" class="receipt-58 receipt-print"></div>
+
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-block" style="margin-top:14px;">
+          Cetak Struk
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/kasir.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!-- FILE: status.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Status Pesanan - Smart F&amp;B Kala Rasa</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .ready-banner {
+      background: var(--ok);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .ready-banner h2 {
+      font-size: 1.45rem;
+      margin-bottom: 4px;
+    }
+    .status-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-cancelled {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+    .receipt-box {
+      border: 1px dashed var(--muted);
+      padding: 14px;
+      border-radius: 10px;
+      background: #fff;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <h1>Status Pesanan</h1>
+    <a href="index.html">Beranda</a>
+  </header>
+
+  <main class="container">
+    <div id="error-box" class="card" style="display:none;">
+      <div class="card-title" style="color:var(--err);">Pesanan Tidak Ditemukan</div>
+      <p class="card-desc" id="error-msg">Kode pesanan tidak valid.</p>
+      <a href="index.html" class="btn btn-primary">Kembali ke Beranda</a>
+    </div>
+
+    <div id="status-app" style="display:none;">
+      <!-- Banner Pesanan Siap -->
+      <div id="ready-banner" class="ready-banner no-print" style="display:none;">
+        <h2>Pesanan siap!</h2>
+        <p id="ready-subtext" style="font-size:0.98rem;opacity:0.95;"></p>
+      </div>
+
+      <!-- Info Order -->
+      <section class="card no-print" style="margin-bottom:14px;">
+        <div class="status-hero">
+          <div>
+            <div style="font-size:0.8rem;color:var(--muted);">Kode Pesanan</div>
+            <div id="ord-code" style="font-size:1.25rem;font-weight:800;color:var(--primary);letter-spacing:0.5px;">-</div>
+          </div>
+          <span id="combined-status-badge" class="badge badge-warn" style="font-size:0.85rem;padding:5px 12px;">Diantre</span>
+        </div>
+
+        <div style="font-size:0.9rem;color:var(--text);display:flex;flex-wrap:wrap;gap:12px;">
+          <span><strong>Layanan:</strong> <span id="ord-location">-</span></span>
+          <span><strong>Pemesan:</strong> <span id="ord-customer">-</span></span>
+          <span><strong>Pembayaran:</strong> <span id="ord-payment">-</span></span>
+        </div>
+      </section>
+
+      <!-- Daftar Item -->
+      <section class="card no-print" style="margin-bottom:14px;">
+        <div class="card-title">Daftar Pesanan</div>
+        <div id="items-list"></div>
+
+        <div style="border-top:1px solid var(--border);margin-top:10px;padding-top:10px;font-size:0.92rem;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span>Subtotal</span>
+            <span id="ord-subtotal">Rp 0</span>
+          </div>
+          <div id="ord-discount-row" style="display:none;justify-content:space-between;color:var(--ok);margin-bottom:4px;">
+            <span>Diskon</span>
+            <span id="ord-discount">- Rp 0</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:1.05rem;">
+            <strong>Total Bayar</strong>
+            <strong id="ord-total" style="color:var(--primary);">Rp 0</strong>
+          </div>
+        </div>
+
+        <!-- Tombol Lihat Struk saat Lunas -->
+        <div id="receipt-action-wrap" style="display:none;margin-top:14px;">
+          <button type="button" id="btn-toggle-receipt" class="btn btn-ok btn-block">Lihat Struk</button>
+        </div>
+      </section>
+
+      <!-- Area Struk (Tampil saat diklik & saat window.print) -->
+      <section id="receipt-section" class="card" style="display:none;margin-bottom:14px;">
+        <div class="receipt-print">
+          <div style="text-align:center;margin-bottom:10px;">
+            <strong>SMART F&amp;B KALA RASA</strong><br />
+            <small>Kedai Kopi &amp; Bistro</small>
+          </div>
+          <hr style="border:none;border-top:1px dashed #999;margin:8px 0;" />
+          <div id="receipt-meta" style="font-size:0.85rem;margin-bottom:8px;"></div>
+          <hr style="border:none;border-top:1px dashed #999;margin:8px 0;" />
+          <div id="receipt-items" style="font-size:0.85rem;"></div>
+          <hr style="border:none;border-top:1px dashed #999;margin:8px 0;" />
+          <div id="receipt-totals" style="font-size:0.88rem;"></div>
+          <div style="text-align:center;margin-top:12px;font-size:0.8rem;">
+            Terima kasih atas kunjungan Anda!
+          </div>
+        </div>
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-block no-print" style="margin-top:12px;">
+          Cetak Struk
+        </button>
+      </section>
+
+      <!-- Slot Kosong untuk Bagian 6 (Main Game & Rating) -->
+      <div id="slot-game" class="no-print"></div>
+      <div id="slot-rating" class="no-print"></div>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/status.js"></script>
+</body>
+</html>

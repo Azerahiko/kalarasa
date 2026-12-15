@@ -1,0 +1,260 @@
+<!-- FILE: pesan.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pesan Menu - Smart F&amp;B Kala Rasa</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .menu-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .menu-card:active { transform: scale(0.98); }
+    .menu-card.sold-out {
+      opacity: 0.55;
+      background: #f3f4f6;
+      cursor: not-allowed;
+    }
+    .menu-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+    .menu-price {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.92rem;
+    }
+    .opt-group {
+      margin-bottom: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .opt-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .opt-choice {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .opt-choice input { margin-right: 8px; }
+    .cart-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 928px;
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      z-index: 30;
+    }
+    .cart-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Kala Rasa</h1>
+      <div id="order-context-label" style="font-size:0.82rem;opacity:0.92;">Memuat...</div>
+    </div>
+    <a href="index.html">&larr; Ubah</a>
+  </header>
+
+  <main class="container">
+    <!-- Error Meja Invalid -->
+    <div id="invalid-box" class="card" style="display:none;border-color:var(--err);">
+      <div class="card-title" style="color:var(--err);">Nomor Meja Tidak Valid</div>
+      <p class="card-desc" id="invalid-msg">Nomor meja harus antara 1 sampai 20.</p>
+      <a href="index.html" class="btn btn-primary">Kembali ke Halaman Awal</a>
+    </div>
+
+    <!-- Konten Pemesanan -->
+    <div id="order-app" style="display:none;">
+      <!-- Info Pelanggan -->
+      <section class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong id="location-badge" style="color:var(--primary);font-size:1rem;"></strong>
+          <span class="badge badge-info" id="type-badge"></span>
+        </div>
+        <label for="customer-name" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:4px;">
+          Nama Pemesan <span id="name-req-mark" style="color:var(--err);">*</span>
+        </label>
+        <input
+          type="text"
+          id="customer-name"
+          class="input"
+          maxlength="80"
+          placeholder="Masukkan nama Anda"
+        />
+      </section>
+
+      <!-- Tab Kategori -->
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-cat="minuman">Minuman</button>
+        <button type="button" class="tab-btn" data-cat="makanan">Makanan</button>
+      </div>
+
+      <!-- Katalog Menu -->
+      <div id="menu-grid" class="menu-grid"></div>
+    </div>
+  </main>
+
+  <!-- Floating Cart Bar -->
+  <div id="cart-bar" class="cart-bar" style="display:none;">
+    <div>
+      <strong id="cart-bar-count">0 Item</strong>
+      <div style="font-size:0.78rem;opacity:0.9;">Ketuk untuk lihat keranjang</div>
+    </div>
+    <div style="font-weight:700;font-size:1rem;" id="cart-bar-total">Rp 0</div>
+  </div>
+
+  <!-- Modal Opsi Menu -->
+  <div id="opt-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <h3 id="opt-menu-name" style="color:var(--primary);">Nama Menu</h3>
+        <button type="button" id="opt-close" class="btn btn-sm btn-outline">Tutup</button>
+      </div>
+      <div id="opt-base-price" style="font-size:0.88rem;color:var(--muted);margin-bottom:10px;"></div>
+
+      <div id="opt-groups-container"></div>
+
+      <div class="opt-group">
+        <label for="opt-note" class="opt-title">Catatan / Alergi (opsional)</label>
+        <input type="text" id="opt-note" class="input" maxlength="160" placeholder="Contoh: Alergi kacang, tanpa bawang" />
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0;">
+        <span style="font-weight:700;">Jumlah</span>
+        <div class="qty-ctrl">
+          <button type="button" class="qty-btn" id="opt-qty-minus">-</button>
+          <strong id="opt-qty-val" style="min-width:24px;text-align:center;">1</strong>
+          <button type="button" class="qty-btn" id="opt-qty-plus">+</button>
+        </div>
+      </div>
+
+      <button type="button" id="opt-add-btn" class="btn btn-primary btn-block">
+        Tambah ke Keranjang - Rp 0
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Bottom Sheet Keranjang -->
+  <div id="cart-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="color:var(--primary);">Keranjang Pesanan</h3>
+        <button type="button" id="cart-close" class="btn btn-sm btn-outline">Tutup</button>
+      </div>
+
+      <div id="cart-items-list"></div>
+
+      <!-- Voucher -->
+      <div style="margin-top:12px;">
+        <label style="font-size:0.84rem;font-weight:600;display:block;margin-bottom:4px;">Kode Voucher (opsional)</label>
+        <div class="input-row">
+          <input type="text" id="voucher-input" class="input" placeholder="Contoh: PROMO10" style="text-transform:uppercase;" />
+          <button type="button" id="voucher-apply-btn" class="btn btn-outline">Pakai</button>
+        </div>
+        <div id="voucher-msg" style="font-size:0.8rem;margin-top:4px;"></div>
+      </div>
+
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px;font-size:0.92rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span>Subtotal</span>
+          <strong id="cart-subtotal">Rp 0</strong>
+        </div>
+        <div id="cart-discount-row" style="display:none;justify-content:space-between;color:var(--ok);margin-bottom:4px;">
+          <span>Diskon Voucher</span>
+          <strong id="cart-discount">- Rp 0</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:1.05rem;margin-top:6px;">
+          <strong>Total Estimasi</strong>
+          <strong id="cart-grand-total" style="color:var(--primary);">Rp 0</strong>
+        </div>
+      </div>
+
+      <button type="button" id="btn-submit-order" class="btn btn-accent btn-block" style="margin-top:14px;">
+        Kirim Pesanan Sekarang
+      </button>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/pesan.js"></script>
+</body>
+</html>

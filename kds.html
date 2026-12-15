@@ -1,0 +1,227 @@
+<!-- FILE: kds.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KDS Layar Produksi - Smart F&amp;B Kala Rasa</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      background: #eef0f3;
+      padding-bottom: 32px;
+    }
+    .kds-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+    .kds-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kds-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    .ticket {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ticket.warn-10 {
+      background: #fef9c3;
+      border-color: #eab308;
+    }
+    .ticket.danger-15 {
+      background: #fee2e2;
+      border-color: #dc2626;
+    }
+    .ticket-head {
+      padding: 12px 14px;
+      background: rgba(0, 0, 0, 0.04);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .ticket.warn-10 .ticket-head { background: #fef08a; }
+    .ticket.danger-15 .ticket-head { background: #fecaca; }
+    .ticket-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .ticket-code {
+      font-size: 0.78rem;
+      font-family: monospace;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .timer-pill {
+      font-family: monospace;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: #1f2937;
+      color: #fff;
+      white-space: nowrap;
+    }
+    .ticket.warn-10 .timer-pill { background: #b45309; }
+    .ticket.danger-15 .timer-pill { background: #b91c1c; }
+
+    .other-div-bar {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #f3f4f6;
+      color: #374151;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ticket-body {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .kds-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .kds-item.is-ready {
+      background: #f0fdf4;
+      border-color: #86efac;
+      opacity: 0.78;
+    }
+    .kds-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .kds-item-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+    .variant-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+    .var-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--info-bg);
+      color: var(--info);
+    }
+    .var-badge.highlight {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .allergy-note {
+      margin-top: 7px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .item-actions {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .ticket-foot {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.6);
+    }
+    .badge-addon {
+      background: #7c3aed;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <h1 id="kds-heading">Layar KDS</h1>
+      <span id="ticket-count-badge" class="badge badge-warn">0 Tiket</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <a href="kds.html?div=bar" id="link-bar">Bar</a>
+      <a href="kds.html?div=dapur" id="link-dapur">Dapur</a>
+      <a href="index.html">Beranda</a>
+    </div>
+  </header>
+
+  <main class="kds-container">
+    <div class="kds-toolbar">
+      <div style="font-size:0.86rem;color:var(--muted);">
+        Urutan FIFO (terlama di awal) &bull; <span style="color:#b45309;font-weight:700;">&gt;10m Kuning</span> &bull; <span style="color:#b91c1c;font-weight:700;">&gt;15m Merah</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" id="btn-sound-test" class="btn btn-sm btn-outline">Aktifkan Suara</button>
+        <button type="button" id="btn-menu-stock" class="btn btn-sm btn-outline">Stok Menu Divisi</button>
+      </div>
+    </div>
+
+    <div id="kds-empty" class="card" style="display:none;text-align:center;padding:32px;">
+      <div class="card-title">Tidak Ada Antrean Pesanan</div>
+      <p class="card-desc" style="margin-bottom:0;">Semua pesanan untuk divisi ini sudah selesai.</p>
+    </div>
+
+    <div id="kds-grid" class="kds-grid"></div>
+  </main>
+
+  <!-- Modal Kelola Stok / Tandai Habis Divisi -->
+  <div id="stock-modal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="color:var(--primary);">Menu Divisi (<span id="modal-div-name"></span>)</h3>
+        <button type="button" id="stock-modal-close" class="btn btn-sm btn-outline">Tutup</button>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:10px;">
+        Klik "Tandai Habis" untuk mengatur stok menu menjadi 0 secara instan.
+      </p>
+      <div id="div-menu-list"></div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/kds.js"></script>
+</body>
+</html>

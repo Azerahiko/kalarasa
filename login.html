@@ -1,0 +1,118 @@
+<!-- FILE: login.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login Staf - Smart F&amp;B Kala Rasa</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Login Staf Kala Rasa</h1>
+    <a href="index.html">Beranda</a>
+  </header>
+
+  <main class="container" style="max-width:420px;margin-top:28px;">
+    <section class="card">
+      <div class="card-title">Masuk Panel Operasional</div>
+      <p class="card-desc">Gunakan akun Kasir, Bar, Dapur, atau Owner.</p>
+
+      <form id="login-form" action="javascript:void(0);" method="post">
+        <div style="margin-bottom:10px;">
+          <label for="username" style="font-size:0.85rem;font-weight:800;display:block;margin-bottom:4px;">Username</label>
+          <input type="text" id="username" name="username" class="input" placeholder="owner / kasir / bar / dapur" required autofocus />
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label for="password" style="font-size:0.85rem;font-weight:800;display:block;margin-bottom:4px;">Password</label>
+          <input type="password" id="password" name="password" class="input" placeholder="Masukkan password" required />
+        </div>
+
+        <button type="button" id="btn-login" class="btn btn-primary btn-block">Masuk</button>
+      </form>
+
+      <div id="login-debug" style="margin-top:10px;font-size:0.8rem;font-weight:700;color:var(--err);"></div>
+
+      <div style="margin-top:14px;padding:10px;background:#f9fafb;border:2px solid var(--border);border-radius:12px;font-size:0.78rem;color:var(--muted);">
+        <strong>Akun Staf:</strong><br />
+        Owner: <code>owner</code> / <code>owner123</code><br />
+        Kasir: <code>kasir</code> / <code>kasir123</code><br />
+        Bar: <code>bar</code> / <code>bar123</code> &bull; Dapur: <code>dapur</code> / <code>dapur123</code>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>
+    const ROLE_REDIRECT = {
+      owner: 'owner.html',
+      kasir: 'kasir.html',
+      bar: 'kds.html?div=bar',
+      dapur: 'kds.html?div=dapur',
+    };
+
+    async function doLogin() {
+      const dbg = document.getElementById('login-debug');
+      const btn = document.getElementById('btn-login');
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      dbg.textContent = '';
+      if (!username || !password) {
+        dbg.textContent = 'Username dan password wajib diisi.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      let res;
+      try {
+        const resp = await fetch('api.php?action=auth_login', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const rawText = await resp.text();
+        try {
+          res = JSON.parse(rawText);
+        } catch (e) {
+          dbg.textContent = 'Respons server bukan JSON: ' + rawText.slice(0, 180);
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+          return;
+        }
+      } catch (err) {
+        dbg.textContent = 'Fetch error: ' + err.message;
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+        return;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Masuk';
+
+      if (!res || !res.ok || !res.data) {
+        dbg.textContent = (res && res.msg) ? res.msg : 'Username atau password salah.';
+        if (typeof toast === 'function') toast(dbg.textContent);
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('next');
+      const target = next || ROLE_REDIRECT[res.data.role] || 'index.html';
+      window.location.replace(target);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('btn-login').addEventListener('click', doLogin);
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        doLogin();
+      });
+    });
+  </script>
+</body>
+</html>
